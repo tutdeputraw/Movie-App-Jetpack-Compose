@@ -24,7 +24,7 @@ class MovieListViewModel @Inject constructor(
         getMovies()
     }
 
-    private fun getMovies() {
+    public fun getMovies() {
         getMoviesUseCase().onEach { result ->
             when (result) {
                 is Resource.Success<Pagination<Movie>> -> {

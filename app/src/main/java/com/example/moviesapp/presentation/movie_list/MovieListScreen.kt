@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,13 +26,18 @@ fun MovieListScreen(
     viewModel: MovieListViewModel = hiltViewModel()
 ) {
     val state = viewModel.state.value
-    Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxSize().padding(padding)
-        ) {
-            items(state.movies.results) { movie ->
-                MovieCardComponent(movie)
+    PullToRefreshBox(
+        onRefresh = { viewModel.getMovies() },
+        isRefreshing = state.isLoading,
+    ) {
+        Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize().padding(padding)
+            ) {
+                items(state.movies.results) { movie ->
+                    MovieCardComponent(movie)
+                }
             }
         }
     }
