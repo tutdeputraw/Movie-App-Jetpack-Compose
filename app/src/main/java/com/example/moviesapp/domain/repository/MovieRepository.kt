@@ -4,5 +4,5 @@ import com.example.moviesapp.common.Pagination
 import com.example.moviesapp.data.remote.dto.MovieDto
 
 interface MovieRepository {
-    suspend fun getMovies(): Pagination<MovieDto>
+    suspend fun getMovies(page: Int): Pagination<MovieDto>
 }

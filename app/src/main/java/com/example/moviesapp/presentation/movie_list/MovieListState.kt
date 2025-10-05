@@ -5,6 +5,7 @@ import com.example.moviesapp.domain.model.movie.Movie
 
 data class MovieListState(
     val isLoading: Boolean = false,
+    val isLoadingPullToRefresh: Boolean = false,
     val error: String = "",
     val movies: Pagination<Movie> = Pagination(
         page = 0,

@@ -9,7 +9,7 @@ import javax.inject.Inject
 class MovieRepositoryImpl @Inject constructor(
     private val movieApi: MovieApi
 ): MovieRepository {
-    override suspend fun getMovies(): Pagination<MovieDto> {
-        return movieApi.getPopularMovies()
+    override suspend fun getMovies(page: Int): Pagination<MovieDto> {
+        return movieApi.getPopularMovies(page)
     }
 }

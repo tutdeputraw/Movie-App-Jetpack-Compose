@@ -14,10 +14,10 @@ import javax.inject.Inject
 class GetMoviesUseCase @Inject constructor(
     private val movieRepository: MovieRepository,
 ) {
-     operator fun invoke(): Flow<Resource<Pagination<Movie>>> = flow {
+     operator fun invoke(page: Int): Flow<Resource<Pagination<Movie>>> = flow {
          try {
              emit(Resource.Loading())
-             val movies = movieRepository.getMovies()
+             val movies = movieRepository.getMovies(page)
              val parsedMovies: Pagination<Movie> = Pagination(
                  page = movies.page,
                  results = movies.results.map { it.toMovie() },

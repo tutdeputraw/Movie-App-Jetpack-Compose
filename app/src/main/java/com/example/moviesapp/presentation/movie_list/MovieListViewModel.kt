@@ -21,26 +21,57 @@ class MovieListViewModel @Inject constructor(
     val state: State<MovieListState> = _state
 
     init {
-        getMovies()
+        getMovies(1, false)
     }
 
-    public fun getMovies() {
-        getMoviesUseCase().onEach { result ->
+    fun getMovies(page: Int = 1, isRefresh: Boolean = false) {
+        getMoviesUseCase(page).onEach { result ->
             when (result) {
-                is Resource.Success<Pagination<Movie>> -> {
-                    _state.value = MovieListState(
-                        movies = result.data ?: Pagination(page = 0, results = emptyList(),total_pages = 0, total_results = 0)
+                is Resource.Loading -> {
+                    _state.value = state.value.copy(
+                        isLoading = !isRefresh,
+                        isLoadingPullToRefresh = isRefresh
+                    )
+                }
+
+                is Resource.Success -> {
+                    val newPagination = result.data!!
+                    val newMovies = newPagination.results
+                    val currentMovies = if (page == 1) emptyList() else state.value.movies.results
+
+                    _state.value = state.value.copy(
+                        isLoading = false,
+                        isLoadingPullToRefresh = false,
+                        error = "",
+                        movies = newPagination.copy(
+                            results = currentMovies + newMovies
+                        )
                     )
                 }
 
                 is Resource.Error<Pagination<Movie>> -> {
-                    _state.value = MovieListState(error = result.message ?: "An unexpected error occured")
-                }
-
-                is Resource.Loading<Pagination<Movie>> -> {
-                    _state.value = MovieListState(isLoading = true)
+                    _state.value = state.value.copy(
+                        isLoading = false,
+                        isLoadingPullToRefresh = false,
+                        error = result.message ?: "An unexpected error occured"
+                    )
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    fun loadMoreMovies() {
+        val currentPage = state.value.movies.page
+        val totalPages = state.value.movies.total_pages
+        val currentSize = state.value.movies.results.size
+        val totalSize = state.value.movies.total_results
+
+        if (currentPage >= totalPages || currentSize >= totalSize) return
+
+        getMovies(currentPage + 1)
+    }
+
+    fun pullToRefreshMovies() {
+        getMovies(1, true)
     }
 }
