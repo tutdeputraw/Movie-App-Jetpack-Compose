@@ -21,6 +21,19 @@ data class MovieDto(
 
 fun MovieDto.toMovie(): Movie {
     return Movie(
-        title = title ?: ""
+        title = title ?: "",
+        adult = adult,
+        backdropPath = backdrop_path,
+        genreIds = genre_ids,
+        id = id,
+        originalLanguage = original_language,
+        originalTitle = original_title,
+        overview = overview,
+        popularity = popularity,
+        posterPath = poster_path,
+        releaseDate = release_date,
+        video = video,
+        voteAverage = vote_average,
+        voteCount = vote_count,
     )
 }
